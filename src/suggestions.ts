@@ -59,15 +59,20 @@ function score(faq: SuggestibleFAQ, profile: SuggestionProfile): number {
   for (const [pattern, weight] of profile.ageBand ? AGE_TERMS[profile.ageBand] : GENERAL_TERMS) if (pattern.test(faq.question)) total += weight;
   if (profile.prefecture) {
     if (faq.question.includes(profile.prefecture)) total += 6;
-    if (REGION_TERMS.test(faq.question)) total += 3;
+    if (REGION_TERMS.test(faq.question)) total += profile.ageBand ? 1 : 3;
   }
   return total;
 }
 
 // Deterministic: higher score first, one question per category before repeating a category.
 export function suggestQuestions<T extends SuggestibleFAQ>(faqs: T[], profile: SuggestionProfile, limit = 3): T[] {
+  const seenQuestions = new Set<string>();
   const ranked = faqs
     .filter(faq => faq.question.length <= 60)
+    .filter(faq => {
+      const key = faq.question.normalize('NFKC').replace(/[\s\p{P}]/gu, '');
+      return seenQuestions.has(key) ? false : (seenQuestions.add(key), true);
+    })
     .map(faq => ({ faq, value: score(faq, profile) }))
     .sort((a, b) => b.value - a.value || a.faq.question.length - b.faq.question.length || a.faq.id.localeCompare(b.faq.id));
   const picked: T[] = [];

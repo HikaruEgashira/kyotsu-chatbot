@@ -25,4 +25,4 @@ A local-only, independently written FAQ-chat reference prototype. It is not an o
 
 ## Token report
 
-Task token usage at local handoff: 3,762,317.
+Task token usage at the previous local handoff: 3,762,317. The repository-creation, suggestion-feature and final Luna round that followed ran in later sessions whose exact token counters were not exposed, so they are not included in that figure.

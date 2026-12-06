@@ -26,3 +26,15 @@ Five requested rounds and five follow-up browser passes are recorded here (10 pa
 - The first final-pass request reached the model endpoint without its local API key and displayed the model error. After the local preview was restarted with its configured key, the same question produced the answer and source successfully. No external model endpoint was used.
 
 The automated harness cannot grant microphone permission, so a physical recording was not validated. Synthetic keyboard injection did not confirm newline insertion, though Enter-to-send and Shift+Enter handling were implemented. Space activation of the current media-disclosure button worked; raw CDP Enter activation remained inconclusive, so browser-level keyboard automation is still needed to establish Enter activation. These are the remaining browser-harness limits.
+
+## Suggested-question round
+
+One Luna 6 high round tested the age/prefecture suggestions with three personas (a 70-year-old caring for a parent, a parent of a child under 18, an adult in Osaka) at 1280px, 390px and 320px.
+
+| Observation | Change |
+|---|---|
+| The default list showed the same question twice. | Suggestions are deduplicated by normalized question text. |
+| Age 18–64 with Osaka ranked an elderly-care question first. | Age relevance now outranks the broad municipality match. |
+| English UI left suggested questions in Japanese without explanation. | Each suggestion carries its source `lang`, and the English UI states that questions appear in their source language. |
+
+Worked as expected: collapsed settings, per-age ordering, persistence after reload, a clear message when the position is unavailable, no horizontal overflow, and the on-device privacy wording. Geolocation grant could not be exercised in the headless browser.

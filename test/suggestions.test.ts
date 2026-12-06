@@ -35,3 +35,20 @@ test('stored profiles drop unknown values', () => {
   expect(normalizeProfile({ ageBand: 'senior', prefecture: '沖縄県' })).toEqual({ ageBand: 'senior', prefecture: '沖縄県' });
   expect(normalizeProfile(null)).toEqual({ ageBand: '', prefecture: '' });
 });
+
+test('duplicate questions are suggested once', () => {
+  const dup = [
+    { id: 'x1', category: 'A', question: '電子証明書とは何ですか。' },
+    { id: 'x2', category: 'B', question: '電子証明書とは何ですか。' },
+    { id: 'x3', category: 'C', question: '暗証番号は必要ですか。' },
+  ];
+  expect(suggestQuestions(dup, { ageBand: '', prefecture: '' }, 3).map(faq => faq.question).length).toBe(2);
+});
+
+test('age relevance outranks a broad municipality match', () => {
+  const list = [
+    { id: 'p', category: 'A', question: '高齢で認知症の親が市役所に行けません。どうしたらよいですか。' },
+    { id: 'q', category: 'B', question: 'マイナンバーカードを保険証として使えますか。' },
+  ];
+  expect(suggestQuestions(list, { ageBand: 'adult', prefecture: '大阪府' })[0]?.id).toBe('q');
+});

@@ -99,6 +99,7 @@ const translations = {
     adult: '18〜64歳',
     senior: '65歳以上',
     noRegionalFaqs: '地域別FAQは未収録',
+    suggestionLanguage: '',
     useLocation: '現在地から選ぶ',
     locating: '現在地を確認しています。',
     locationFailed: '現在地を取得できませんでした。都道府県を選んでください。',
@@ -170,6 +171,7 @@ const translations = {
     adult: '18–64',
     senior: '65+',
     noRegionalFaqs: 'No regional FAQs',
+    suggestionLanguage: 'Suggested questions are shown in their source language.',
     useLocation: 'Use my location',
     locating: 'Checking your location.',
     locationFailed: 'Could not get your location. Choose a prefecture.',
@@ -445,6 +447,7 @@ function renderSuggestions(): void {
     button.type = 'button';
     button.className = 'suggestion-link';
     button.textContent = faq.question;
+    button.lang = faq.sourceLanguage === 'en' ? 'en' : 'ja';
     button.addEventListener('click', () => {
       elements.input.value = faq.question;
       resizeQuestion();
@@ -454,6 +457,7 @@ function renderSuggestions(): void {
     return item;
   });
   elements.suggestions.replaceChildren(...items);
+  document.querySelector<HTMLElement>('#suggestion-language')!.textContent = locale === 'en' && suggestQuestions(faqs, suggestionProfile).some(faq => faq.sourceLanguage !== 'en') ? t('suggestionLanguage') : '';
 }
 
 function useCurrentLocation(): void {
