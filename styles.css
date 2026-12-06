@@ -81,6 +81,20 @@ h3 { font-size: 1.125rem; }
 .question-form { border-top: 1px solid var(--color-neutral-solid-gray-200); padding-top: var(--space-2); }
 .question-form label, .faq-form label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
 .home-question-form { max-width: 52rem; margin-top: var(--space-3); border: 0; padding: 0; }
+.suggestion-panel { max-width: 52rem; margin-top: var(--space-3); }
+.suggestion-panel > .eyebrow { margin-bottom: 0.15rem; }
+.suggestion-list { margin: 0; padding: 0; list-style: none; }
+.suggestion-list li + li { border-top: 1px solid var(--color-neutral-solid-gray-200); }
+.suggestion-link { display: block; width: 100%; min-height: 2.5rem; border: 0; padding: 0.35rem 0; background: transparent; color: var(--color-primary); text-align: left; cursor: pointer; }
+.suggestion-link:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.suggestion-settings { margin-top: 0.4rem; color: var(--color-muted); font-size: 0.875rem; }
+.suggestion-settings summary { width: fit-content; color: var(--color-primary); cursor: pointer; text-decoration: underline; text-underline-offset: 0.15em; }
+.suggestion-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding-top: 0.5rem; }
+.suggestion-controls label { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 400; }
+.suggestion-controls select { min-height: 2.25rem; max-width: 10rem; padding: 0.25rem 0.4rem; }
+.suggestion-locate { min-height: 2.25rem; border: 0; padding: 0; background: transparent; color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.suggestion-status { min-height: 1.25rem; margin: 0.25rem 0 0; color: var(--color-muted); font-size: 0.875rem; }
+.suggestion-controls small { color: var(--color-muted); }
 .media-control { display: inline-flex; width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-neutral-white); color: var(--color-primary); cursor: pointer; }
 .media-control:hover { background: var(--color-key-50); }
 .media-control:focus-visible, label[for="image-input"]:has(+ #image-input:focus-visible), label[for="audio-input"]:has(+ #audio-input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }

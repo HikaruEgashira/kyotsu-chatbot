@@ -72,6 +72,20 @@
           </div>
           <p id="media-status" class="media-status" role="status"></p>
         </form>
+        <section id="suggestion-panel" class="suggestion-panel" aria-labelledby="suggestion-title">
+          <p id="suggestion-title" class="eyebrow">質問例</p>
+          <ul id="suggestion-list" class="suggestion-list" aria-live="polite" aria-atomic="true"></ul>
+          <details id="suggestion-settings" class="suggestion-settings">
+            <summary id="suggestion-settings-label">年代・都道府県</summary>
+            <div class="suggestion-controls">
+              <label for="age-band"><span id="age-band-label">年代</span><select id="age-band"></select></label>
+              <label for="prefecture"><span id="prefecture-label">都道府県</span><select id="prefecture"></select></label>
+              <button id="use-location" class="suggestion-locate" type="button">現在地から選ぶ</button>
+              <small id="prefecture-note">地域別FAQは未収録</small>
+            </div>
+          </details>
+          <p id="suggestion-status" class="suggestion-status" role="status"></p>
+        </section>
         <div class="welcome-actions">
           <button id="start-chat" class="button button-secondary" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14m8-14v14"/></svg>
@@ -138,6 +152,7 @@
       <ul class="notice-list">
         <li id="privacy-storage">FAQはこのブラウザーに保存します。</li>
         <li id="privacy-processing">質問と添付はローカルLFM3で処理し、外部へ送信しません。</li>
+        <li id="privacy-context">年代・都道府県の設定はこの端末に保存します。</li>
       </ul>
       <form method="dialog"><button class="button button-primary">閉じる</button></form>
     </dialog>

@@ -12,6 +12,7 @@ import {
 import { findMatches } from './search';
 import { faqSourceLanguage, shouldOfferSpeech, type SourceLanguage } from './faq-language';
 import { SAMPLE_FAQS } from './sample-faqs';
+import { EMPTY_PROFILE, PREFECTURES, nearestPrefecture, normalizeProfile, suggestQuestions, type SuggestionProfile } from './suggestions';
 import primaryFaqDataset from '../data/primary-faqs.json';
 
 type FAQ = {
@@ -30,6 +31,8 @@ type FAQ = {
   license?: { name: string; url: string; sourcePolicyUrl?: string };
 };
 type Media = { mime: string; data: string };
+
+const SUGGESTION_PROFILE_KEY = 'kyotsu-chatbot.suggestion-profile.v1';
 
 const translations = {
   ja: {
@@ -86,6 +89,20 @@ const translations = {
     termsSensitive: '個人情報や秘密を入力しないでください。',
     privacyStorage: 'FAQはこのブラウザーに保存します。',
     privacyProcessing: '質問と添付はローカルLFM3で処理し、外部へ送信しません。',
+    privacyContext: '年代・都道府県はこの端末に保存し、外部送信しません。',
+    suggestions: '質問例',
+    suggestionSettings: '年代・都道府県',
+    ageBand: '年代',
+    prefecture: '都道府県',
+    notSet: '指定なし',
+    under18: '17歳以下',
+    adult: '18〜64歳',
+    senior: '65歳以上',
+    noRegionalFaqs: '地域別FAQは未収録',
+    useLocation: '現在地から選ぶ',
+    locating: '現在地を確認しています。',
+    locationFailed: '現在地を取得できませんでした。都道府県を選んでください。',
+    locationSet: '現在地に近い都道府県を選びました。位置情報は保存・送信しません。',
     askAboutAttachment: 'Please answer my question about the attached content.',
     retry: '再試行',
   },
@@ -143,6 +160,20 @@ const translations = {
     termsSensitive: 'Do not enter personal or confidential information.',
     privacyStorage: 'FAQs are stored in this browser.',
     privacyProcessing: 'Questions and attachments are processed by local LFM3 and are not sent elsewhere.',
+    privacyContext: 'Age and prefecture stay on this device and are not sent elsewhere.',
+    suggestions: 'Suggested questions',
+    suggestionSettings: 'Age & prefecture',
+    ageBand: 'Age',
+    prefecture: 'Prefecture',
+    notSet: 'Not set',
+    under18: 'Under 18',
+    adult: '18–64',
+    senior: '65+',
+    noRegionalFaqs: 'No regional FAQs',
+    useLocation: 'Use my location',
+    locating: 'Checking your location.',
+    locationFailed: 'Could not get your location. Choose a prefecture.',
+    locationSet: 'Selected the nearest prefecture. Your position is not stored or sent.',
     askAboutAttachment: 'Please answer my question about the attached content.',
     retry: 'Try again',
   },
@@ -176,6 +207,11 @@ const elements = {
   mediaToggle: document.querySelector<HTMLButtonElement>('#media-toggle')!,
   send: document.querySelector<HTMLButtonElement>('#send-question')!,
   mediaStatus: document.querySelector<HTMLElement>('#media-status')!,
+  suggestions: document.querySelector<HTMLUListElement>('#suggestion-list')!,
+  ageBand: document.querySelector<HTMLSelectElement>('#age-band')!,
+  prefecture: document.querySelector<HTMLSelectElement>('#prefecture')!,
+  locate: document.querySelector<HTMLButtonElement>('#use-location')!,
+  suggestionStatus: document.querySelector<HTMLElement>('#suggestion-status')!,
 } as const;
 
 let locale: keyof typeof translations = 'ja';
@@ -183,6 +219,7 @@ let usingSampleFaqs = false;
 let removedFAQIds = new Set<string>();
 let state: ChatState = initialState();
 let faqs = readFAQs();
+let suggestionProfile = readSuggestionProfile();
 let currentMatches: FAQ[] = [];
 let imageAttachment: Media | undefined;
 let audioAttachment: Media | undefined;
@@ -372,6 +409,71 @@ function formatSourceDate(faq: FAQ): string | undefined {
   return faq.sourcePageUpdatedAt;
 }
 
+function readSuggestionProfile(): SuggestionProfile {
+  try {
+    const saved = localStorage.getItem(SUGGESTION_PROFILE_KEY);
+    return saved ? normalizeProfile(JSON.parse(saved)) : { ...EMPTY_PROFILE };
+  } catch {
+    return { ...EMPTY_PROFILE };
+  }
+}
+
+function saveSuggestionProfile(): void {
+  try {
+    localStorage.setItem(SUGGESTION_PROFILE_KEY, JSON.stringify(suggestionProfile));
+  } catch {
+    // Suggestions still work for this page view when storage is blocked.
+  }
+}
+
+function renderSuggestions(): void {
+  const ageLabels: Record<string, string> = { '': t('notSet'), under18: t('under18'), adult: t('adult'), senior: t('senior') };
+  elements.ageBand.replaceChildren(...Object.entries(ageLabels).map(([value, label]) => new Option(label, value, false, value === suggestionProfile.ageBand)));
+  elements.prefecture.replaceChildren(
+    new Option(t('notSet'), '', false, suggestionProfile.prefecture === ''),
+    ...PREFECTURES.map(([ja, en]) => new Option(locale === 'ja' ? ja : en, ja, false, ja === suggestionProfile.prefecture)),
+  );
+  document.querySelector<HTMLElement>('#suggestion-title')!.textContent = t('suggestions');
+  document.querySelector<HTMLElement>('#suggestion-settings-label')!.textContent = t('suggestionSettings');
+  document.querySelector<HTMLElement>('#age-band-label')!.textContent = t('ageBand');
+  document.querySelector<HTMLElement>('#prefecture-label')!.textContent = t('prefecture');
+  document.querySelector<HTMLElement>('#prefecture-note')!.textContent = t('noRegionalFaqs');
+  elements.locate.textContent = t('useLocation');
+  const items = suggestQuestions(faqs, suggestionProfile).map(faq => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'suggestion-link';
+    button.textContent = faq.question;
+    button.addEventListener('click', () => {
+      elements.input.value = faq.question;
+      resizeQuestion();
+      elements.form.requestSubmit();
+    });
+    item.append(button);
+    return item;
+  });
+  elements.suggestions.replaceChildren(...items);
+}
+
+function useCurrentLocation(): void {
+  if (!navigator.geolocation) {
+    elements.suggestionStatus.textContent = t('locationFailed');
+    return;
+  }
+  elements.suggestionStatus.textContent = t('locating');
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      suggestionProfile = { ...suggestionProfile, prefecture: nearestPrefecture(position.coords.latitude, position.coords.longitude) };
+      saveSuggestionProfile();
+      renderSuggestions();
+      elements.suggestionStatus.textContent = t('locationSet');
+    },
+    () => { elements.suggestionStatus.textContent = t('locationFailed'); },
+    { maximumAge: 600_000, timeout: 8000 },
+  );
+}
+
 function setLocale(value: string): void {
   locale = value === 'en' ? 'en' : 'ja';
   faqs = usingSampleFaqs ? defaultFAQs(locale) : replaceLocalizedSamples(faqs, locale, false);
@@ -424,8 +526,10 @@ function setLocale(value: string): void {
   document.querySelector<HTMLElement>('#terms-sensitive')!.textContent = t('termsSensitive');
   document.querySelector<HTMLElement>('#privacy-storage')!.textContent = t('privacyStorage');
   document.querySelector<HTMLElement>('#privacy-processing')!.textContent = t('privacyProcessing');
+  document.querySelector<HTMLElement>('#privacy-context')!.textContent = t('privacyContext');
   document.querySelector<HTMLButtonElement>('#info-dialog form[method="dialog"]:last-child button')!.textContent = locale === 'ja' ? '閉じる' : 'Close';
   renderFAQList();
+  renderSuggestions();
   if (!elements.chat.hidden && state.phase === 'welcome') renderWelcome();
 }
 
@@ -921,6 +1025,15 @@ document.querySelector<HTMLButtonElement>('#restart-chat')!.addEventListener('cl
 document.querySelector<HTMLButtonElement>('#end-chat')!.addEventListener('click', endChat);
 elements.start.addEventListener('click', () => beginChat(true));
 elements.language.addEventListener('change', () => setLocale(elements.language.value));
+for (const control of [elements.ageBand, elements.prefecture]) {
+  control.addEventListener('change', () => {
+    suggestionProfile = normalizeProfile({ ageBand: elements.ageBand.value, prefecture: elements.prefecture.value });
+    saveSuggestionProfile();
+    elements.suggestionStatus.textContent = '';
+    renderSuggestions();
+  });
+}
+elements.locate.addEventListener('click', useCurrentLocation);
 elements.mediaToggle.addEventListener('click', () => {
   setMediaMenuExpanded(elements.mediaActions.hidden);
 });
