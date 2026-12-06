@@ -22,4 +22,4 @@ A local-only, independently written FAQ-chat reference prototype inspired by pub
 
 ## Token report
 
-Final task token usage: recorded at completion.
+Current task token usage: 2,636,746. The final count will be updated after repository publication.
