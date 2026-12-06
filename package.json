@@ -1,0 +1,20 @@
+{
+  "name": "kyotsu-chatbot",
+  "version": "0.1.0",
+  "private": false,
+  "license": "MIT",
+  "packageManager": "bun@1.4.2",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "check:formal": "tla formal/workflow.tla.ts",
+    "check": "bun test && bun run check:formal"
+  },
+  "devDependencies": {
+    "tla": "0.0.11"
+  },
+  "dependencies": {
+    "@digital-go-jp/design-tokens": "2.1.0"
+  }
+}

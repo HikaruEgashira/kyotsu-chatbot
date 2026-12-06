@@ -1,0 +1,24 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "kyotsu-chatbot",
+      "dependencies": {
+        "@digital-go-jp/design-tokens": "2.1.0",
+      },
+      "devDependencies": {
+        "tla": "0.0.11",
+      },
+    },
+  },
+  "packages": {
+    "@digital-go-jp/design-tokens": ["@digital-go-jp/design-tokens@2.1.0", "", {}, "sha512-cf3Ir+DwxXgkRhFwq4cbDzktdvIsvkxo6ryJ1LMj6xUOT1ldLi6r1QvYHrXLVK54Y/IWVaOeqdsZiNlzijm94g=="],
+
+    "@typescript/old": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "@typescript/typescript6": ["@typescript/typescript6@6.0.2", "", { "dependencies": { "@typescript/old": "npm:typescript@^6" }, "bin": { "tsc6": "bin/tsc6" } }, "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w=="],
+
+    "tla": ["tla@0.0.11", "", { "dependencies": { "@typescript/typescript6": "6.0.2" }, "bin": { "tla": "dist/cli.js" } }, "sha512-xI0Y/pH1Jme/epZyb+25n0UeJ0xAExivzXqNP+h7OSd2cfD1fsFM28aE2G0ZFdfzhQ6lodx5pXI/GlWU9AmYpw=="],
+  }
+}

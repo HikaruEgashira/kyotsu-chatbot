@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="自分で登録したよくある質問を、会話形式で確認できるオープンソースのチャットボットです。">
+    <title>行政FAQチャット</title>
+    <link rel="stylesheet" href="/dads-tokens.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/client.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="行政FAQチャット ホーム">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span>行政FAQチャット</span>
+      </a>
+      <div class="header-actions">
+        <button class="button button-secondary" id="manage-faq" type="button">FAQを管理</button>
+      </div>
+    </header>
+
+    <main id="main" class="page-shell">
+      <section class="notice" aria-label="サービスの説明">
+        <p><strong>独立したオープンソースのサンプルです。</strong> 政府機関が提供するサービスではありません。</p>
+      </section>
+
+      <section id="welcome" class="welcome-panel">
+        <h1>知りたいことから、FAQを探せます</h1>
+        <form id="question-form" class="question-form home-question-form">
+          <label for="question-input" id="question-label">質問を入力</label>
+          <div class="input-row">
+            <div class="question-composer">
+              <textarea id="question-input" name="question" rows="1" maxlength="300" autocomplete="off"></textarea>
+              <div class="composer-tools">
+                <details class="media-disclosure" id="media-menu">
+                  <summary class="media-control" id="media-toggle" title="画像・音声を追加">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="visually-hidden">画像・音声を追加</span>
+                  </summary>
+                  <div class="media-actions">
+                    <label class="media-control" id="image-control" for="image-input" title="画像を添付">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3-3 2 2 2-2 3 3M8 9h.01"/></svg>
+                      <span class="visually-hidden">画像を添付</span>
+                    </label>
+                    <input id="image-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <label class="media-control" id="audio-control" for="audio-input" title="音声を添付">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 15h6M9 18h4"/></svg>
+                      <span class="visually-hidden">音声を添付</span>
+                    </label>
+                    <input id="audio-input" class="visually-hidden" type="file" accept="audio/wav,audio/x-wav,audio/mpeg,audio/flac">
+                    <button class="media-control" id="record-audio" type="button" title="録音" aria-label="録音">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6.5 10.5v.5a5.5 5.5 0 0 0 11 0v-.5M12 16.5V21m-3 0h6"/></svg>
+                    </button>
+                    <button class="media-control" id="clear-media" type="button" title="添付を削除" aria-label="添付を削除" hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                  </div>
+                </details>
+                <label class="visually-hidden language-control" for="language">言語</label>
+                <select id="language" class="composer-language" aria-label="表示言語">
+                  <option value="ja">日本語</option>
+                  <option value="en">English</option>
+                </select>
+                <button class="media-control" id="send-question" type="submit" title="送信" aria-label="送信">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+                  <span class="visually-hidden">送信</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p id="media-status" class="media-status" role="status"></p>
+        </form>
+        <div class="welcome-actions">
+          <button id="start-chat" class="button button-secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14m8-14v14"/></svg>
+            <span id="start-chat-label">分野から探す</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="chat" class="chat-panel" aria-labelledby="chat-title" hidden>
+        <div class="chat-heading">
+          <div>
+            <p class="eyebrow">FAQ検索</p>
+            <h2 id="chat-title" tabindex="-1">チャット</h2>
+          </div>
+          <div class="chat-tools">
+            <button id="restart-chat" class="button button-secondary" type="button">最初から</button>
+            <button id="end-chat" class="button button-link" type="button">終了する</button>
+          </div>
+        </div>
+        <div id="conversation" class="conversation" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <div id="chat-actions" class="chat-actions"></div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <button id="show-terms" class="button button-link" type="button">規約・プライバシー</button>
+    </footer>
+
+    <dialog id="faq-dialog" class="dialog" aria-labelledby="faq-dialog-title">
+      <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="閉じる">×</button></form>
+      <h2 id="faq-dialog-title">FAQを管理</h2>
+      <p class="dialog-intro">FAQはこのブラウザー内に保存されます。信頼できる情報源を確認してから登録してください。</p>
+      <form id="faq-form" class="faq-form">
+        <label for="faq-category">分野</label>
+        <input id="faq-category" name="category" maxlength="60" required placeholder="例：このチャットの使い方">
+        <label for="faq-question">質問</label>
+        <input id="faq-question" name="question" maxlength="200" required>
+        <label for="faq-answer">回答</label>
+        <textarea id="faq-answer" name="answer" rows="5" maxlength="2000" required></textarea>
+        <label for="faq-source">情報源 URL</label>
+        <input id="faq-source" name="sourceUrl" type="url" maxlength="2048" placeholder="https://..." required>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">FAQを追加</button>
+          <button id="export-faq" class="button button-secondary" type="button">JSONを書き出す</button>
+          <label class="button button-secondary file-button" for="import-faq">JSONを読み込む</label>
+          <input id="import-faq" class="visually-hidden" type="file" accept="application/json,.json">
+        </div>
+      </form>
+      <h3 class="faq-list-heading">登録済みFAQ</h3>
+      <ul id="faq-list" class="faq-list"></ul>
+      <p id="faq-status" class="status-message" role="status"></p>
+    </dialog>
+
+    <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
+      <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="閉じる">×</button></form>
+      <h2 id="info-title">利用規約</h2>
+      <ul class="notice-list">
+        <li id="terms-affiliation">政府機関の公式サービスではありません。</li>
+        <li id="terms-advice">FAQに基づく参考情報です。公的情報源で確認してください。</li>
+        <li id="terms-sensitive">個人情報や秘密を入力しないでください。</li>
+      </ul>
+      <h3 id="privacy-title">プライバシーポリシー</h3>
+      <ul class="notice-list">
+        <li id="privacy-storage">FAQはこのブラウザーに保存します。</li>
+        <li id="privacy-processing">質問と添付はローカルLFM3で処理し、外部へ送信しません。</li>
+      </ul>
+      <form method="dialog"><button class="button button-primary">閉じる</button></form>
+    </dialog>
+  </body>
+</html>

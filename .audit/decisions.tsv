@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-12-06T06:27:50+00:00	research	Used official pages and public user interface to map interaction patterns	The user asked for the service to ground the specification	README.md	scenario and question search paths confirmed
+2026-12-06T06:27:50+00:00	license	Wrote an independent implementation under MIT and excluded Govbot FAQ text and assets	Govbot terms reserve the service IP and prohibit copying and modification	README.md	no official content included
+2026-12-06T06:27:50+00:00	model	Represented chat lifecycle in tla-ts and ran its TLC model checker	The formal model must cover invalid transitions and end-of-session data clearing	formal/workflow.tla.ts	21 states checked
+2026-12-06T06:27:50+00:00	model	Changed end and feedback completion to clear question and answer state	TLC found an ended state that retained a prior answer	src/workflow.ts	counterexample fixed and rechecked
+2026-12-06T06:27:50+00:00	implementation	Built a Bun HTTP server with a local-only FAQ workflow	The browser should not send questions or feedback to a server	src/server.ts	CSP blocks connections and server binds to loopback
