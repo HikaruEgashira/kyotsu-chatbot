@@ -1,5 +1,7 @@
 # Kyotsu Chatbot
 
+![質問からFAQの回答をたどり、情報源を確認する流れを描いたイラスト](assets/readme-mv.png)
+
 ## Intent
 
 A local-only, independently written FAQ-chat reference prototype. It is not an official government service or approved for public-service advice. It includes attributed FAQ extracts from Digital Agency primary sources, but no Govbot code, FAQ text, or assets. New code is MIT-licensed; Govbot's terms are not an open-source license.
