@@ -1,3 +1,5 @@
+import { faqSourceLanguage } from './faq-language';
+
 const index = Bun.file(new URL('../index.html', import.meta.url));
 const styles = Bun.file(new URL('../styles.css', import.meta.url));
 const dadsTokens = Bun.file(new URL('../node_modules/@digital-go-jp/design-tokens/dist/tokens-simple.css', import.meta.url));
@@ -72,23 +74,6 @@ function validFaq(value: unknown): value is { question: string; answer: string; 
   return typeof faq.question === 'string' && faq.question.length <= 200
     && typeof faq.answer === 'string' && faq.answer.length > 0 && faq.answer.length <= 2000
     && sourceValid && languageValid;
-}
-
-function faqTextLanguage(text: string): 'ja' | 'en' | 'unknown' {
-  const hasKana = /[\u3040-\u30ff]/u.test(text);
-  const hasHan = /[\u3400-\u9fff]/u.test(text);
-  const hasLatin = /[A-Za-z]/u.test(text);
-  const hasNonAsciiLetter = [...text].some(char => /[^\x00-\x7f]/u.test(char) && /\p{L}/u.test(char));
-  if (hasKana) return hasLatin ? 'unknown' : 'ja';
-  if (hasHan || hasNonAsciiLetter || !hasLatin) return 'unknown';
-  const englishMarkers = /\b(?:a|an|and|are|as|at|be|before|by|can|closed|do|does|fee|for|from|has|have|holiday|how|hours|in|is|it|may|must|no|not|of|on|only|open|office|or|please|submit|the|this|to|until|was|were|what|when|where|which|will|with|yes)\b/giu;
-  return new Set([...text.matchAll(englishMarkers)].map(match => match[0].toLowerCase())).size >= 2 ? 'en' : 'unknown';
-}
-
-function faqSourceLanguage(question: string, answer: string): 'ja' | 'en' | 'unknown' {
-  const questionLanguage = faqTextLanguage(question);
-  const answerLanguage = faqTextLanguage(answer);
-  return questionLanguage === answerLanguage ? answerLanguage : 'unknown';
 }
 
 function validMedia(value: unknown, kind: 'image' | 'audio'): value is { mime: string; data: string } {

@@ -17,4 +17,12 @@ Five requested Luna 6 high browser-testing rounds were completed. Later rounds c
 - The integrated composer was checked at 320px with its attachment disclosure both closed and open. Image, audio, recording, removal, language, and send controls remain inside one bordered field. Keyboard order and visible focus were checked; changing language preserves typed text; image+audio keeps the image while exposing an editable audio transcript.
 - Manual TTS was checked for `audio.lang` and localized accessible labels. End-chat clears the generated answer and audio controls.
 
-The automated harness cannot grant microphone permission, so a physical recording was not validated. Synthetic keyboard injection did not confirm newline insertion, though Enter-to-send and Shift+Enter handling were implemented. Raw CDP Enter events did not open the native `<summary>` disclosure, while Space did; without browser-level keyboard automation this does not establish whether native Enter activation is broken. These are the remaining browser-harness limits.
+## Final browser pass
+
+Five requested rounds and five follow-up browser passes are recorded here (10 passes total). The follow-ups covered cross-locale FAQ registration, the integrated media composer, imported dataset navigation and source attribution, English date/mobile scroll behavior, and the final desktop answer flow.
+
+- At 1280×900, the home hierarchy and category layout fit without horizontal overflow. Browsing `マイナンバー（個人番号）について` exposed 13 questions. Selecting `マイナンバーはいつどのように通知され、いつから使うのですか。` produced an LFM3 answer, the original FAQ source link (`https://www.digital.go.jp/policies/mynumber_faq_02`), and its update date. The original answer and source remained available together.
+- The English source-date format and 320px long-answer document scrolling were rechecked against the same bundle: dates use English formatting in the English UI; at 320px the document scrolls without a nested conversation scroller or horizontal overflow.
+- The first final-pass request reached the model endpoint without its local API key and displayed the model error. After the local preview was restarted with its configured key, the same question produced the answer and source successfully. No external model endpoint was used.
+
+The automated harness cannot grant microphone permission, so a physical recording was not validated. Synthetic keyboard injection did not confirm newline insertion, though Enter-to-send and Shift+Enter handling were implemented. Space activation of the current media-disclosure button worked; raw CDP Enter activation remained inconclusive, so browser-level keyboard automation is still needed to establish Enter activation. These are the remaining browser-harness limits.

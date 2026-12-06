@@ -10,9 +10,25 @@ import {
   type Rating,
 } from './workflow';
 import { findMatches } from './search';
+import { faqSourceLanguage, shouldOfferSpeech, type SourceLanguage } from './faq-language';
+import { SAMPLE_FAQS } from './sample-faqs';
+import primaryFaqDataset from '../data/primary-faqs.json';
 
-type SourceLanguage = 'ja' | 'en' | 'unknown';
-type FAQ = { id: string; category: string; question: string; answer: string; sourceUrl?: string; sourceLanguage: SourceLanguage };
+type FAQ = {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+  sourceUrl?: string;
+  sourceLanguage: SourceLanguage;
+  questionLabel?: string;
+  answerUpdateDates?: string[];
+  sourceAgency?: string;
+  sourcePageUpdatedAt?: string;
+  sourcePageUpdatedAtISO?: string;
+  attribution?: string;
+  license?: { name: string; url: string; sourcePolicyUrl?: string };
+};
 type Media = { mime: string; data: string };
 
 const translations = {
@@ -48,6 +64,7 @@ const translations = {
     speechReady: '音声ができました。',
     sourceFaq: '元のFAQ',
     sourceFallback: '登録FAQ原文（未翻訳）',
+    updated: '更新',
     imageAttached: '画像を添付しました。',
     audioAttached: '音声を添付しました。',
     mediaCleared: '添付を削除しました。',
@@ -104,6 +121,7 @@ const translations = {
     speechReady: 'Audio ready.',
     sourceFaq: 'Source FAQ',
     sourceFallback: 'Original FAQ (not translated)',
+    updated: 'Updated',
     imageAttached: 'Image attached.',
     audioAttached: 'Audio attached.',
     mediaCleared: 'Attachment removed.',
@@ -130,20 +148,11 @@ const translations = {
   },
 } as const;
 
-const SAMPLE_FAQS: Record<'ja' | 'en', FAQ[]> = {
-  ja: [
-    { id: 'sample-about', category: '使い方', question: 'このサービスは何ですか', answer: '登録したFAQをローカルAIが回答するサンプルです。行政機関の公式サービスではありません。', sourceLanguage: 'ja' },
-    { id: 'sample-add', category: '使い方', question: 'FAQはどうやって登録しますか', answer: '「FAQ管理」から分野、質問、回答、情報源を追加できます。', sourceLanguage: 'ja' },
-    { id: 'sample-storage', category: '使い方', question: '質問やFAQはどこに保存されますか', answer: 'FAQはブラウザーに保存されます。質問と添付はローカルLFM3で処理し、外部へ送信しません。', sourceLanguage: 'ja' },
-  ],
-  en: [
-    { id: 'sample-about', category: 'Using the app', question: 'What is this app?', answer: 'A sample that answers from your saved FAQs with a local AI. It is not an official government service.', sourceLanguage: 'en' },
-    { id: 'sample-add', category: 'Using the app', question: 'How do I add an FAQ?', answer: 'Use Manage FAQs to add a topic, question, answer, and source.', sourceLanguage: 'en' },
-    { id: 'sample-storage', category: 'Using the app', question: 'Where are questions and FAQs stored?', answer: 'FAQs stay in this browser. Questions and attachments are processed by local LFM3 and are not sent elsewhere.', sourceLanguage: 'en' },
-  ],
-};
-
 const STORAGE_KEY = 'kyotsu-chatbot.faqs.v1';
+const DATASET_VERSION = 'primary-faqs-1';
+const PRIMARY_FAQS = primaryFaqDataset.faqs.map(record => normalizeFAQ(record)).filter((faq): faq is FAQ => faq !== null);
+const PRIMARY_FAQ_IDS = new Set(PRIMARY_FAQS.map(faq => faq.id));
+const SAMPLE_IDS = new Set([...SAMPLE_FAQS.ja, ...SAMPLE_FAQS.en].map(faq => faq.id));
 const elements = {
   welcome: document.querySelector<HTMLElement>('#welcome')!,
   chat: document.querySelector<HTMLElement>('#chat')!,
@@ -163,14 +172,15 @@ const elements = {
   audioInput: document.querySelector<HTMLInputElement>('#audio-input')!,
   record: document.querySelector<HTMLButtonElement>('#record-audio')!,
   clearMedia: document.querySelector<HTMLButtonElement>('#clear-media')!,
-  mediaMenu: document.querySelector<HTMLDetailsElement>('#media-menu')!,
-  mediaToggle: document.querySelector<HTMLElement>('#media-toggle')!,
+  mediaActions: document.querySelector<HTMLElement>('#media-actions')!,
+  mediaToggle: document.querySelector<HTMLButtonElement>('#media-toggle')!,
   send: document.querySelector<HTMLButtonElement>('#send-question')!,
   mediaStatus: document.querySelector<HTMLElement>('#media-status')!,
 } as const;
 
 let locale: keyof typeof translations = 'ja';
 let usingSampleFaqs = false;
+let removedFAQIds = new Set<string>();
 let state: ChatState = initialState();
 let faqs = readFAQs();
 let currentMatches: FAQ[] = [];
@@ -225,28 +235,58 @@ function readFAQs(): FAQ[] {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === null) {
       usingSampleFaqs = true;
-      return SAMPLE_FAQS.ja.map(faq => ({ ...faq }));
+      return defaultFAQs('ja');
     }
     const value: unknown = JSON.parse(saved);
-    if (!Array.isArray(value)) {
+    const isVersionTwoWrapper = typeof value === 'object' && value !== null && !Array.isArray(value)
+      && (value as Record<string, unknown>).schemaVersion === 2
+      && Array.isArray((value as Record<string, unknown>).faqs);
+    const isCurrentDataset = isVersionTwoWrapper
+      && (value as Record<string, unknown>).datasetVersion === DATASET_VERSION;
+    const records = isVersionTwoWrapper ? (value as { faqs: unknown[] }).faqs : value;
+    if (!Array.isArray(records)) {
       usingSampleFaqs = true;
-      return SAMPLE_FAQS.ja.map(faq => ({ ...faq }));
+      return defaultFAQs('ja');
     }
-    const normalized = value.map(normalizeFAQ);
+    const normalized = records.map(normalizeFAQ);
     if (normalized.some(faq => faq === null)) {
       usingSampleFaqs = true;
-      return SAMPLE_FAQS.ja.map(faq => ({ ...faq }));
+      return defaultFAQs('ja');
     }
+    usingSampleFaqs = false;
     const migrated = normalized as FAQ[];
-    if (value.some((item, index) => typeof item !== 'object' || item === null
-        || (item as Record<string, unknown>).sourceLanguage !== migrated[index]?.sourceLanguage)) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch { /* Keep the migrated values in memory. */ }
-    }
-    return migrated;
+    const savedRemovedFAQIds = isVersionTwoWrapper ? (value as Record<string, unknown>).removedFAQIds : undefined;
+    removedFAQIds = new Set(Array.isArray(savedRemovedFAQIds)
+      ? savedRemovedFAQIds.filter((id): id is string => typeof id === 'string' && id.length <= 100)
+      : []);
+    const merged = isCurrentDataset ? migrated : mergeFAQs(PRIMARY_FAQS, migrated);
+    const withoutRemoved = merged.filter(faq => !removedFAQIds.has(faq.id));
+    return replaceLocalizedSamples(withoutRemoved, 'ja', !isVersionTwoWrapper);
   } catch {
     usingSampleFaqs = true;
-    return SAMPLE_FAQS.ja.map(faq => ({ ...faq }));
+    removedFAQIds = new Set();
+    return defaultFAQs('ja');
   }
+}
+
+function uniqueFAQs(faqs: FAQ[]): FAQ[] {
+  const byId = new Map<string, FAQ>();
+  for (const faq of faqs) byId.set(faq.id, faq);
+  return [...byId.values()];
+}
+
+function mergeFAQs(base: FAQ[], saved: FAQ[]): FAQ[] {
+  return uniqueFAQs([...base, ...saved]);
+}
+
+function replaceLocalizedSamples(faqs: FAQ[], locale: 'ja' | 'en', includeMissing = true): FAQ[] {
+  const presentSampleIds = new Set(faqs.filter(faq => SAMPLE_IDS.has(faq.id)).map(faq => faq.id));
+  const localized = SAMPLE_FAQS[locale].filter(faq => includeMissing || presentSampleIds.has(faq.id));
+  return uniqueFAQs([...faqs.filter(faq => !SAMPLE_IDS.has(faq.id)), ...localized]);
+}
+
+function defaultFAQs(locale: 'ja' | 'en'): FAQ[] {
+  return replaceLocalizedSamples(PRIMARY_FAQS, locale);
 }
 
 function normalizeFAQ(value: unknown): FAQ | null {
@@ -257,31 +297,45 @@ function normalizeFAQ(value: unknown): FAQ | null {
       || record.question.length < 1 || record.question.length > 200 || record.answer.length < 1 || record.answer.length > 2000
       || (record.sourceUrl !== undefined && (typeof record.sourceUrl !== 'string' || record.sourceUrl.length > 2048 || !isSafeSource(record.sourceUrl)))) return null;
   const hasSourceLanguage = ['ja', 'en', 'unknown'].includes(String(record.sourceLanguage));
+  const licenseValue = record.license;
+  let license: FAQ['license'];
+  if (licenseValue !== undefined) {
+    if (typeof licenseValue !== 'object' || licenseValue === null) return null;
+    const candidate = licenseValue as Record<string, unknown>;
+    if (typeof candidate.name !== 'string' || candidate.name.length > 200
+        || typeof candidate.url !== 'string' || candidate.url.length > 2048 || !isSafeSource(candidate.url)
+        || (candidate.sourcePolicyUrl !== undefined && (typeof candidate.sourcePolicyUrl !== 'string' || candidate.sourcePolicyUrl.length > 2048 || !isSafeSource(candidate.sourcePolicyUrl)))) return null;
+    license = {
+      name: candidate.name,
+      url: candidate.url,
+      ...(typeof candidate.sourcePolicyUrl === 'string' ? { sourcePolicyUrl: candidate.sourcePolicyUrl } : {}),
+    };
+  }
+  const optionalText = (key: string, max: number): string | undefined => {
+    const value = record[key];
+    return typeof value === 'string' && value.length <= max ? value : undefined;
+  };
+  const answerUpdateDates = record.answerUpdateDates;
+  if (answerUpdateDates !== undefined && (!Array.isArray(answerUpdateDates)
+      || answerUpdateDates.length > 20
+      || answerUpdateDates.some(date => typeof date !== 'string' || date.length > 100))) return null;
+  const sourcePageUpdatedAtISO = optionalText('sourcePageUpdatedAtISO', 10);
+  if (sourcePageUpdatedAtISO !== undefined && !/^\d{4}-\d{2}-\d{2}$/u.test(sourcePageUpdatedAtISO)) return null;
   return {
     id: record.id,
     category: record.category,
     question: record.question,
     answer: record.answer,
     ...(typeof record.sourceUrl === 'string' ? { sourceUrl: record.sourceUrl } : {}),
+    ...(optionalText('questionLabel', 300) !== undefined ? { questionLabel: optionalText('questionLabel', 300) } : {}),
+    ...(Array.isArray(answerUpdateDates) ? { answerUpdateDates: answerUpdateDates as string[] } : {}),
+    ...(optionalText('sourceAgency', 120) !== undefined ? { sourceAgency: optionalText('sourceAgency', 120) } : {}),
+    ...(optionalText('sourcePageUpdatedAt', 100) !== undefined ? { sourcePageUpdatedAt: optionalText('sourcePageUpdatedAt', 100) } : {}),
+    ...(sourcePageUpdatedAtISO ? { sourcePageUpdatedAtISO } : {}),
+    ...(optionalText('attribution', 2000) !== undefined ? { attribution: optionalText('attribution', 2000) } : {}),
+    ...(license ? { license } : {}),
     sourceLanguage: hasSourceLanguage ? faqSourceLanguage(record.question, record.answer) : 'unknown',
   };
-}
-
-function faqTextLanguage(text: string): SourceLanguage {
-  const hasKana = /[\u3040-\u30ff]/u.test(text);
-  const hasHan = /[\u3400-\u9fff]/u.test(text);
-  const hasLatin = /[A-Za-z]/u.test(text);
-  const hasNonAsciiLetter = [...text].some(char => /[^\x00-\x7f]/u.test(char) && /\p{L}/u.test(char));
-  if (hasKana) return hasLatin ? 'unknown' : 'ja';
-  if (hasHan || hasNonAsciiLetter || !hasLatin) return 'unknown';
-  const englishMarkers = /\b(?:a|an|and|are|as|at|be|before|by|can|closed|do|does|fee|for|from|has|have|holiday|how|hours|in|is|it|may|must|no|not|of|on|only|open|office|or|please|submit|the|this|to|until|was|were|what|when|where|which|will|with|yes)\b/giu;
-  return new Set([...text.matchAll(englishMarkers)].map(match => match[0].toLowerCase())).size >= 2 ? 'en' : 'unknown';
-}
-
-function faqSourceLanguage(question: string, answer: string): SourceLanguage {
-  const questionLanguage = faqTextLanguage(question);
-  const answerLanguage = faqTextLanguage(answer);
-  return questionLanguage === answerLanguage ? answerLanguage : 'unknown';
 }
 
 function isSafeSource(value: string): boolean {
@@ -292,7 +346,12 @@ function isSafeSource(value: string): boolean {
 
 function saveFAQs(): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(faqs));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      schemaVersion: 2,
+      datasetVersion: DATASET_VERSION,
+      removedFAQIds: [...removedFAQIds],
+      faqs,
+    }));
     usingSampleFaqs = false;
     return true;
   } catch {
@@ -305,9 +364,17 @@ function t(key: keyof typeof translations.ja): string {
   return translations[locale][key];
 }
 
+function formatSourceDate(faq: FAQ): string | undefined {
+  if (locale === 'en' && faq.sourcePageUpdatedAtISO) {
+    return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
+      .format(new Date(`${faq.sourcePageUpdatedAtISO}T00:00:00Z`));
+  }
+  return faq.sourcePageUpdatedAt;
+}
+
 function setLocale(value: string): void {
   locale = value === 'en' ? 'en' : 'ja';
-  if (usingSampleFaqs) faqs = SAMPLE_FAQS[locale].map(faq => ({ ...faq }));
+  faqs = usingSampleFaqs ? defaultFAQs(locale) : replaceLocalizedSamples(faqs, locale, false);
   document.documentElement.lang = locale;
   document.querySelector<HTMLElement>('.brand span:last-child')!.textContent = locale === 'ja' ? '行政FAQチャット' : 'Public FAQ chat';
   document.querySelector<HTMLElement>('.language-control')!.textContent = locale === 'ja' ? '言語' : 'Language';
@@ -332,7 +399,7 @@ function setLocale(value: string): void {
   elements.clearMedia.title = t('clearMedia');
   elements.clearMedia.setAttribute('aria-label', t('clearMedia'));
   elements.mediaToggle.title = t('toggleMedia');
-  elements.mediaToggle.querySelector('.visually-hidden')!.textContent = t('toggleMedia');
+  elements.mediaToggle.setAttribute('aria-label', t('toggleMedia'));
   elements.send.title = t('send');
   elements.send.setAttribute('aria-label', t('send'));
   elements.send.querySelector('.visually-hidden')!.textContent = t('send');
@@ -368,6 +435,12 @@ function resizeQuestion(): void {
   const height = Math.min(elements.input.scrollHeight, Number.isFinite(maxHeight) ? maxHeight : 144);
   elements.input.style.height = `${height}px`;
   elements.input.style.overflowY = elements.input.scrollHeight > height ? 'auto' : 'hidden';
+}
+
+function setMediaMenuExpanded(expanded: boolean): void {
+  elements.mediaToggle.setAttribute('aria-expanded', String(expanded));
+  elements.mediaToggle.parentElement?.classList.toggle('expanded', expanded);
+  elements.mediaActions.hidden = !expanded;
 }
 
 function move(event: Event): void {
@@ -539,7 +612,7 @@ async function useFile(input: HTMLInputElement, kind: 'image' | 'audio'): Promis
     const media = await toDataUrl(new File([file], file.name, { type: mime }));
     if (generation !== lifecycleGeneration) return;
     if (kind === 'image') imageAttachment = media; else audioAttachment = media;
-    elements.mediaMenu.open = false;
+    setMediaMenuExpanded(false);
     move({ type: 'attach-media', media: kind });
     setMediaStatus(t(kind === 'image' ? 'imageAttached' : 'audioAttached'));
   } catch { setMediaStatus(t('mediaInvalid')); }
@@ -681,15 +754,19 @@ function showAnswer(faq: FAQ, generated: GeneratedAnswer): void {
     link.href = faq.sourceUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = locale === 'ja' ? '情報源を確認する（別タブ）' : 'Check the source (new tab)';
+    link.textContent = faq.sourceAgency
+      ? (faq.sourceAgency === 'デジタル庁' && locale === 'en' ? 'Digital Agency' : faq.sourceAgency)
+      : (locale === 'ja' ? '情報源を確認する' : 'Check source');
     source.append(link);
+    const sourceDate = formatSourceDate(faq);
+    if (sourceDate) source.append(document.createTextNode(` · ${t('updated')} ${sourceDate}`));
     elements.conversation.lastElementChild?.append(source);
   }
   clearActions();
   const speechLanguage = generated.sourceFallback
     ? generated.sourceLanguage
     : locale;
-  if (!(generated.sourceFallback && speechLanguage === 'unknown')) {
+  if (shouldOfferSpeech(generated.sourceFallback, speechLanguage)) {
     const listen = addChoice(t('listen'), () => void readAnswer(answer, listen, speechLanguage === 'ja' || speechLanguage === 'en' ? speechLanguage : locale));
   }
   addChoice(t('helpful'), () => chooseRating('helpful'));
@@ -789,6 +866,7 @@ function renderFAQList(): void {
     remove.textContent = locale === 'ja' ? '削除' : 'Remove';
     remove.setAttribute('aria-label', `${remove.textContent}: ${faq.question}`);
     remove.addEventListener('click', () => {
+      if (PRIMARY_FAQ_IDS.has(faq.id)) removedFAQIds.add(faq.id);
       faqs = faqs.filter(entry => entry.id !== faq.id);
       if (saveFAQs()) {
         renderFAQList();
@@ -797,6 +875,13 @@ function renderFAQList(): void {
     });
     row.append(title, remove);
     item.append(row);
+    if (faq.sourceAgency || faq.sourcePageUpdatedAt) {
+      const metadata = document.createElement('small');
+      const agency = faq.sourceAgency === 'デジタル庁' && locale === 'en' ? 'Digital Agency' : faq.sourceAgency;
+      const sourceDate = formatSourceDate(faq);
+      metadata.textContent = [agency, sourceDate ? `${t('updated')} ${sourceDate}` : ''].filter(Boolean).join(' · ');
+      item.append(metadata);
+    }
     elements.faqList.append(item);
   });
 }
@@ -836,6 +921,9 @@ document.querySelector<HTMLButtonElement>('#restart-chat')!.addEventListener('cl
 document.querySelector<HTMLButtonElement>('#end-chat')!.addEventListener('click', endChat);
 elements.start.addEventListener('click', () => beginChat(true));
 elements.language.addEventListener('change', () => setLocale(elements.language.value));
+elements.mediaToggle.addEventListener('click', () => {
+  setMediaMenuExpanded(elements.mediaActions.hidden);
+});
 elements.input.addEventListener('input', resizeQuestion);
 elements.input.addEventListener('keydown', event => {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
@@ -891,7 +979,7 @@ elements.record.addEventListener('click', async () => {
         if (generation !== lifecycleGeneration || currentRecording !== recordingGeneration) return;
         move({ type: 'attach-media', media: 'audio' });
         setMediaStatus(t('audioAttached'));
-        elements.mediaMenu.open = false;
+        setMediaMenuExpanded(false);
       } catch { setMediaStatus(t('mediaInvalid')); }
       finally { if (requestId === microphoneRequestId) microphoneBusy = false; }
     };
@@ -928,7 +1016,10 @@ document.querySelector<HTMLInputElement>('#import-faq')!.addEventListener('chang
     if (!Array.isArray(value) || value.length > 5000) throw new Error('invalid shape');
     const normalized = value.map(normalizeFAQ);
     if (normalized.some(faq => faq === null)) throw new Error('invalid shape');
-    faqs = normalized as FAQ[];
+    faqs = uniqueFAQs(normalized as FAQ[]);
+    const importedIds = new Set(faqs.map(faq => faq.id));
+    removedFAQIds = new Set([...removedFAQIds].filter(id => !importedIds.has(id)));
+    for (const id of PRIMARY_FAQ_IDS) if (!importedIds.has(id)) removedFAQIds.add(id);
     if (saveFAQs()) {
       renderFAQList();
       elements.faqStatus.textContent = t('stored');

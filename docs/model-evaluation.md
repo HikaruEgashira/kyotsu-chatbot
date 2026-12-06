@@ -12,6 +12,8 @@ All three models were loaded from Q4_K_M GGUF on an Apple Silicon Mac Studio M5 
 
 The adopted local artifacts were `LFM3-Omni-2B` Q4_K_M (SHA-256 `cc0879a5ae593a84ea4681535feb30377f1c867f8feda77b3b5b68b7881dea06`) and its Q8 multimodal projector (SHA-256 `279fb3110acc6c20876016f92487006d95507fccb0699b0ef22ae19cc417c79e`). Both match their Hugging Face LFS object identifiers. The runtime was upstream llama.cpp commit `2ed8d0971bdc7b488dd58d21ce6fce1a0dc2b5737` with Metal enabled. The model uses the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM3-Omni-2B/blob/main/LICENSE); it is not distributed in this repository.
 
+The local llama.cpp server must listen on `127.0.0.1:8080` and use model alias `local-llm`. Copy `.env.example` to `.env` for the Bun server; when llama.cpp is configured with an API key, set the same key in `.env`. The example leaves the key empty. Keep the model endpoint loopback-only.
+
 | Candidate | Main-question correctness | Grounding / abstention | Mean elapsed time |
 |---|---:|---:|---:|
 | LFM3-Omni-2B Q4_K_M | 4/4 | 4/4 | 231 ms |

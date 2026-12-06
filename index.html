@@ -35,12 +35,11 @@
             <div class="question-composer">
               <textarea id="question-input" name="question" rows="1" maxlength="300" autocomplete="off"></textarea>
               <div class="composer-tools">
-                <details class="media-disclosure" id="media-menu">
-                  <summary class="media-control" id="media-toggle" title="画像・音声を追加">
+                <div class="media-disclosure">
+                  <button class="media-control" id="media-toggle" type="button" title="画像・音声を追加" aria-label="画像・音声を追加" aria-expanded="false" aria-controls="media-actions">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    <span class="visually-hidden">画像・音声を追加</span>
-                  </summary>
-                  <div class="media-actions">
+                  </button>
+                  <div class="media-actions" id="media-actions" hidden>
                     <label class="media-control" id="image-control" for="image-input" title="画像を添付">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3-3 2 2 2-2 3 3M8 9h.01"/></svg>
                       <span class="visually-hidden">画像を添付</span>
@@ -58,7 +57,7 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg>
                     </button>
                   </div>
-                </details>
+                </div>
                 <label class="visually-hidden language-control" for="language">言語</label>
                 <select id="language" class="composer-language" aria-label="表示言語">
                   <option value="ja">日本語</option>
