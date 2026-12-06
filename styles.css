@@ -45,7 +45,7 @@ select { width: auto; }
 .page-shell { max-width: 960px; margin: 0 auto; padding: var(--space-3) var(--space-2) 3rem; }
 .notice { border: 1px solid var(--color-primitive-yellow-700); border-left-width: 0.35rem; border-radius: var(--radius); padding: 0.6rem 1rem; background: var(--color-primitive-yellow-50); color: var(--color-neutral-solid-gray-900); }
 .notice p { margin: 0; }
-.welcome-panel, .chat-panel, .resource-panel { margin-top: var(--space-3); padding: clamp(1rem, 3vw, 1.75rem) 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.welcome-panel, .chat-panel, .resource-panel { margin-top: var(--space-3); padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--color-neutral-solid-gray-300); border-radius: 0.5rem; background: var(--color-neutral-white); box-shadow: 0 2px 8px rgb(14 24 39 / 6%); }
 .welcome-panel { min-height: 22rem; }
 .eyebrow { margin: 0 0 0.4rem; color: var(--color-neutral-solid-gray-700); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.03em; }
 h1, h2, h3 { line-height: 1.35; }
@@ -76,36 +76,47 @@ h3 { font-size: 1.125rem; }
 .message .message-source { margin-top: 0.75rem; font-size: 0.875rem; }
 .chat-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; padding: 0.25rem 0 var(--space-2); }
 .chat-actions:empty { display: none; }
-.choice-button { max-width: 100%; border: 0; border-bottom: 1px solid var(--color-neutral-solid-gray-300); border-radius: 0; padding: 0.35rem 0.15rem; background: transparent; color: var(--color-primary); text-align: left; }
-.choice-button:hover { border-color: var(--color-primary); background: transparent; text-decoration: underline; text-underline-offset: 0.15em; }
+.choice-button { display: flex; max-width: 100%; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--color-neutral-solid-gray-400); border-radius: var(--radius); padding: 0.55rem 0.8rem; background: var(--color-neutral-white); color: var(--color-primary); text-align: left; }
+.choice-button::after { content: "›"; flex: 0 0 auto; font-size: 1.4rem; line-height: 1; }
+.choice-button:hover { border-color: var(--color-primary); background: var(--color-key-50); }
 .question-form { border-top: 1px solid var(--color-neutral-solid-gray-200); padding-top: var(--space-2); }
 .question-form label, .faq-form label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
 .home-question-form { max-width: 52rem; margin-top: var(--space-3); border: 0; padding: 0; }
 .suggestion-panel { max-width: 52rem; margin-top: var(--space-3); }
-.suggestion-panel > .eyebrow { margin-bottom: 0.15rem; }
-.suggestion-list { margin: 0; padding: 0; list-style: none; }
-.suggestion-list li + li { border-top: 1px solid var(--color-neutral-solid-gray-200); }
-.suggestion-link { display: block; width: 100%; min-height: 2.5rem; border: 0; padding: 0.35rem 0; background: transparent; color: var(--color-primary); text-align: left; cursor: pointer; }
-.suggestion-link:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.suggestion-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.suggestion-panel > .suggestion-heading .eyebrow { margin-bottom: 0.35rem; }
+.suggestion-prompt { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
+.suggestion-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.suggestion-link { display: flex; width: 100%; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--color-neutral-solid-gray-300); border-radius: var(--radius); padding: 0.55rem 0.8rem; background: var(--color-neutral-white); color: var(--color-primary); text-align: left; cursor: pointer; }
+.suggestion-link::after { content: "›"; flex: 0 0 auto; color: var(--color-primary); font-size: 1.4rem; line-height: 1; }
+.suggestion-link:hover { border-color: var(--color-primary); background: var(--color-key-50); }
 .suggestion-settings { margin-top: 0.4rem; color: var(--color-muted); font-size: 0.875rem; }
-.suggestion-settings summary { width: fit-content; color: var(--color-primary); cursor: pointer; text-decoration: underline; text-underline-offset: 0.15em; }
+.suggestion-settings summary { display: flex; width: fit-content; min-height: 2.5rem; align-items: center; gap: 0.45rem; border: 1px solid var(--color-neutral-solid-gray-400); border-radius: var(--radius); padding: 0.35rem 0.7rem; background: var(--color-neutral-white); color: var(--color-primary); cursor: pointer; font-weight: 700; }
+.suggestion-settings summary::before { content: "+"; font-size: 1.2rem; line-height: 1; }
+.suggestion-settings[open] summary::before { content: "−"; }
+.suggestion-settings summary:hover { border-color: var(--color-primary); background: var(--color-key-50); }
 .suggestion-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding-top: 0.5rem; }
 .suggestion-controls label { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 400; }
 .suggestion-controls select { min-height: 2.25rem; max-width: 10rem; padding: 0.25rem 0.4rem; }
-.suggestion-locate { min-height: 2.25rem; border: 0; padding: 0; background: transparent; color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.suggestion-locate { min-height: 2.25rem; border: 1px solid var(--color-primary); border-radius: var(--radius); padding: 0.25rem 0.65rem; background: var(--color-neutral-white); color: var(--color-primary); font-weight: 700; cursor: pointer; }
+.suggestion-locate:hover { background: var(--color-key-50); }
 .suggestion-status { min-height: 1.25rem; margin: 0.25rem 0 0; color: var(--color-muted); font-size: 0.875rem; }
 .suggestion-controls small { color: var(--color-muted); }
-.media-control { display: inline-flex; width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-neutral-white); color: var(--color-primary); cursor: pointer; }
+.media-control { display: inline-flex; min-width: 2.75rem; min-height: 2.75rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 0.35rem 0.7rem; background: var(--color-neutral-white); color: var(--color-primary); cursor: pointer; font-size: 0.9375rem; font-weight: 700; }
 .media-control:hover { background: var(--color-key-50); }
 .media-control:focus-visible, label[for="image-input"]:has(+ #image-input:focus-visible), label[for="audio-input"]:has(+ #audio-input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .media-control svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.media-action-label, .send-label { white-space: nowrap; }
+.composer-send { min-width: 7rem; border-color: var(--color-primary); background: var(--color-primary); color: white; }
+.composer-send:hover { background: var(--color-primary-hover); color: white; }
+.composer-hint { margin: 0.35rem 0 0; color: var(--color-muted); font-size: 0.8125rem; }
 .media-status { min-height: 0; margin: 0.3rem 0 0; color: var(--color-muted); font-size: 0.8125rem; }
 .media-status:empty { display: none; }
 .message audio { display: block; max-width: 100%; margin-top: 0.75rem; }
 .chat-panel .question-form { margin-top: var(--space-2); }
 .input-row { display: block; min-width: 0; }
-.question-composer { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 0.25rem; background: var(--color-neutral-white); }
-.question-composer:focus-within { border-color: var(--color-primary); }
+.question-composer { min-width: 0; border: 2px solid var(--color-neutral-solid-gray-400); border-radius: 0.5rem; padding: 0.3rem; background: var(--color-neutral-white); }
+.question-composer:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgb(0 82 153 / 12%); }
 .question-composer textarea { display: block; width: 100%; min-height: 2.75rem; max-height: 9rem; resize: none; overflow-y: hidden; border: 0; border-radius: var(--radius); padding: 0.5rem 0.65rem; box-shadow: none; }
 .question-composer textarea:focus-visible { outline: 0; }
 .composer-tools { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 0.25rem; padding: 0.125rem; }
@@ -144,11 +155,13 @@ h3 { font-size: 1.125rem; }
   .resource-panel { align-items: flex-start; flex-direction: column; }
   .chat-heading { flex-direction: column; }
   .question-composer { width: 100%; }
-  .question-composer .media-control { width: 2.25rem; height: 2.25rem; flex-basis: 2.25rem; }
-  .question-composer .media-control svg { width: 1.15rem; height: 1.15rem; }
+  .question-composer .media-control { min-height: 2.5rem; min-width: 2.5rem; padding: 0.25rem 0.55rem; font-size: 0.875rem; }
+  .question-composer .media-control svg { width: 1.1rem; height: 1.1rem; }
+  .suggestion-heading { align-items: flex-start; flex-direction: column; gap: 0; }
+  .suggestion-prompt { margin-bottom: 0.35rem; }
   .conversation { max-height: none; overflow: visible; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .button, .choice-button, .file-button { transition: background-color 120ms ease, color 120ms ease; }
+  .button, .choice-button, .suggestion-link, .media-control, .file-button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
 }

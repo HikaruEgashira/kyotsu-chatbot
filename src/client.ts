@@ -77,6 +77,13 @@ const translations = {
     uploadImage: '画像',
     uploadAudio: '音声',
     toggleMedia: '画像・音声を追加',
+    attachments: '添付',
+    closeAttachments: '閉じる',
+    imageShort: '画像',
+    audioShort: '音声',
+    recordShort: '録音',
+    removeShort: '削除',
+    sendQuestion: '質問する',
     send: '送信',
     record: '録音',
     clearMedia: '削除',
@@ -91,6 +98,10 @@ const translations = {
     privacyProcessing: '質問と添付はローカルLFM3で処理し、外部へ送信しません。',
     privacyContext: '年代・都道府県はこの端末に保存し、外部送信しません。',
     suggestions: '質問例',
+    suggestionPrompt: '選ぶとそのまま検索します',
+    questionHint: '質問例を選ぶか、ここに入力してください。Enterで送信、Shift+Enterで改行できます。',
+    questionPlaceholder: '例：マイナンバーカードをなくしたときは？',
+    searchThisQuestion: 'この質問を検索',
     suggestionSettings: '年代・都道府県',
     ageBand: '年代',
     prefecture: '都道府県',
@@ -149,6 +160,13 @@ const translations = {
     uploadImage: 'Attach an image',
     uploadAudio: 'Attach audio',
     toggleMedia: 'Add image or audio',
+    attachments: 'Attach',
+    closeAttachments: 'Close',
+    imageShort: 'Image',
+    audioShort: 'Audio',
+    recordShort: 'Record',
+    removeShort: 'Remove',
+    sendQuestion: 'Ask',
     send: 'Send',
     record: 'Record audio',
     clearMedia: 'Remove attachment',
@@ -163,6 +181,10 @@ const translations = {
     privacyProcessing: 'Questions and attachments are processed by local LFM3 and are not sent elsewhere.',
     privacyContext: 'Age and prefecture stay on this device and are not sent elsewhere.',
     suggestions: 'Suggested questions',
+    suggestionPrompt: 'Select one to search right away',
+    questionHint: 'Choose a suggested question or type one here. Press Enter to send, Shift+Enter for a new line.',
+    questionPlaceholder: 'e.g. What should I do if I lose my My Number Card?',
+    searchThisQuestion: 'Search this question',
     suggestionSettings: 'Age & prefecture',
     ageBand: 'Age',
     prefecture: 'Prefecture',
@@ -265,8 +287,8 @@ function setRecordButtonState(recording: boolean): void {
   elements.record.title = label;
   elements.record.setAttribute('aria-label', label);
   elements.record.innerHTML = recording
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6.5 10.5v.5a5.5 5.5 0 0 0 11 0v-.5M12 16.5V21m-3 0h6"/></svg>';
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg><span class="media-action-label">${t('stopRecording')}</span>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6.5 10.5v.5a5.5 5.5 0 0 0 11 0v-.5M12 16.5V21m-3 0h6"/></svg><span class="media-action-label">${t('recordShort')}</span>`;
 }
 
 function readFAQs(): FAQ[] {
@@ -436,6 +458,7 @@ function renderSuggestions(): void {
     ...PREFECTURES.map(([ja, en]) => new Option(locale === 'ja' ? ja : en, ja, false, ja === suggestionProfile.prefecture)),
   );
   document.querySelector<HTMLElement>('#suggestion-title')!.textContent = t('suggestions');
+  document.querySelector<HTMLElement>('#suggestion-prompt')!.textContent = t('suggestionPrompt');
   document.querySelector<HTMLElement>('#suggestion-settings-label')!.textContent = t('suggestionSettings');
   document.querySelector<HTMLElement>('#age-band-label')!.textContent = t('ageBand');
   document.querySelector<HTMLElement>('#prefecture-label')!.textContent = t('prefecture');
@@ -448,6 +471,7 @@ function renderSuggestions(): void {
     button.className = 'suggestion-link';
     button.textContent = faq.question;
     button.lang = faq.sourceLanguage === 'en' ? 'en' : 'ja';
+    button.setAttribute('aria-label', `${t('searchThisQuestion')}: ${faq.question}`);
     button.addEventListener('click', () => {
       elements.input.value = faq.question;
       resizeQuestion();
@@ -488,6 +512,8 @@ function setLocale(value: string): void {
   document.querySelector<HTMLButtonElement>('#manage-faq')!.textContent = t('manage');
   document.querySelector<HTMLElement>('#start-chat-label')!.textContent = locale === 'ja' ? '分野から探す' : 'Browse by topic';
   elements.label.textContent = locale === 'ja' ? '質問を入力' : 'Ask a question';
+  elements.input.placeholder = t('questionPlaceholder');
+  document.querySelector<HTMLElement>('#question-hint')!.textContent = t('questionHint');
   document.querySelector<HTMLButtonElement>('#end-chat')!.textContent = t('close');
   document.querySelector<HTMLButtonElement>('#restart-chat')!.textContent = t('restart');
   document.querySelector<HTMLButtonElement>('#show-terms')!.textContent = t('termsButton');
@@ -496,19 +522,21 @@ function setLocale(value: string): void {
   const lead = document.createElement('strong');
   lead.textContent = locale === 'ja' ? '独立したサンプルです。' : 'Independent sample.';
   notice.replaceChildren(lead, document.createTextNode(locale === 'ja' ? ' 政府機関のサービスではありません。' : ' Not a government service.'));
-  for (const [id, label] of [['image-control', t('uploadImage')], ['audio-control', t('uploadAudio')]] as const) {
+  for (const [id, label, shortLabel] of [['image-control', t('uploadImage'), t('imageShort')], ['audio-control', t('uploadAudio'), t('audioShort')]] as const) {
     const control = document.querySelector<HTMLElement>(`#${id}`)!;
     control.title = label;
-    control.querySelector('.visually-hidden')!.textContent = label;
+    control.querySelector('.media-action-label')!.textContent = shortLabel;
   }
   if (recorder?.state !== 'recording') setRecordButtonState(false);
   elements.clearMedia.title = t('clearMedia');
   elements.clearMedia.setAttribute('aria-label', t('clearMedia'));
+  document.querySelector<HTMLElement>('#clear-media-label')!.textContent = t('removeShort');
+  document.querySelector<HTMLElement>('#media-toggle-label')!.textContent = elements.mediaToggle.getAttribute('aria-expanded') === 'true' ? t('closeAttachments') : t('attachments');
   elements.mediaToggle.title = t('toggleMedia');
-  elements.mediaToggle.setAttribute('aria-label', t('toggleMedia'));
+  elements.mediaToggle.setAttribute('aria-label', elements.mediaToggle.getAttribute('aria-expanded') === 'true' ? t('closeAttachments') : t('toggleMedia'));
   elements.send.title = t('send');
-  elements.send.setAttribute('aria-label', t('send'));
-  elements.send.querySelector('.visually-hidden')!.textContent = t('send');
+  elements.send.setAttribute('aria-label', t('sendQuestion'));
+  elements.send.querySelector('.send-label')!.textContent = t('sendQuestion');
   if (!imageAttachment && !audioAttachment) elements.mediaStatus.textContent = '';
   document.querySelector<HTMLElement>('#chat .eyebrow')!.textContent = locale === 'ja' ? 'FAQ検索' : 'FAQ search';
   document.querySelector<HTMLElement>('#chat-title')!.textContent = locale === 'ja' ? '会話' : 'Chat';
@@ -547,7 +575,9 @@ function resizeQuestion(): void {
 
 function setMediaMenuExpanded(expanded: boolean): void {
   elements.mediaToggle.setAttribute('aria-expanded', String(expanded));
+  elements.mediaToggle.setAttribute('aria-label', expanded ? t('closeAttachments') : t('toggleMedia'));
   elements.mediaToggle.parentElement?.classList.toggle('expanded', expanded);
+  document.querySelector<HTMLElement>('#media-toggle-label')!.textContent = expanded ? t('closeAttachments') : t('attachments');
   elements.mediaActions.hidden = !expanded;
 }
 
