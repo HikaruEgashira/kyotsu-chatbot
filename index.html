@@ -28,98 +28,54 @@
       </section>
 
       <section id="welcome" class="welcome-panel">
-        <div class="welcome-main">
-          <div class="welcome-primary">
-            <p class="eyebrow welcome-eyebrow" id="welcome-eyebrow">質問から情報源まで、FAQでつなぐ</p>
-            <h1>知りたいことから、FAQを探せます</h1>
-            <p class="welcome-description" id="welcome-description">質問例を選ぶか、知りたいことを入力してください。回答のもとになったFAQと情報源を確認できます。</p>
-            <form id="question-form" class="question-form home-question-form">
-              <label for="question-input" id="question-label">質問を入力</label>
-              <div class="input-row">
-                <div class="question-composer">
-                  <textarea id="question-input" name="question" rows="1" maxlength="300" autocomplete="off" aria-describedby="question-hint"></textarea>
-                  <div class="composer-tools">
-                    <div class="media-disclosure">
-                      <button class="media-control" id="media-toggle" type="button" title="画像・音声を追加" aria-label="画像・音声を追加" aria-expanded="false" aria-controls="media-actions">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                        <span id="media-toggle-label">添付</span>
-                      </button>
-                      <div class="media-actions" id="media-actions" hidden>
-                        <label class="media-control" id="image-control" for="image-input" title="画像を添付">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3-3 2 2 2-2 3 3M8 9h.01"/></svg>
-                          <span class="media-action-label">画像</span>
-                        </label>
-                        <input id="image-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-                        <label class="media-control" id="audio-control" for="audio-input" title="音声を添付">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 15h6M9 18h4"/></svg>
-                          <span class="media-action-label">音声</span>
-                        </label>
-                        <input id="audio-input" class="visually-hidden" type="file" accept="audio/wav,audio/x-wav,audio/mpeg,audio/flac">
-                        <button class="media-control" id="record-audio" type="button" title="録音" aria-label="録音">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6.5 10.5v.5a5.5 5.5 0 0 0 11 0v-.5M12 16.5V21m-3 0h6"/></svg>
-                          <span class="media-action-label">録音</span>
-                        </button>
-                        <button class="media-control" id="clear-media" type="button" title="添付を削除" aria-label="添付を削除" hidden>
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg>
-                          <span id="clear-media-label">削除</span>
-                        </button>
-                      </div>
-                    </div>
-                    <label class="visually-hidden language-control" for="language">言語</label>
-                    <select id="language" class="composer-language" aria-label="表示言語">
-                      <option value="ja">日本語</option>
-                      <option value="en">English</option>
-                    </select>
-                    <button class="media-control button button-primary composer-send" id="send-question" type="submit" title="送信" aria-label="送信">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-                      <span class="send-label">質問する</span>
+        <h1>知りたいことから、FAQを探せます</h1>
+        <form id="question-form" class="question-form home-question-form">
+          <label for="question-input" id="question-label">質問を入力</label>
+          <div class="input-row">
+            <div class="question-composer">
+              <textarea id="question-input" name="question" rows="1" maxlength="300" autocomplete="off" aria-describedby="question-hint"></textarea>
+              <div class="composer-tools">
+                <div class="media-disclosure">
+                  <button class="media-control" id="media-toggle" type="button" title="画像・音声を追加" aria-label="画像・音声を追加" aria-expanded="false" aria-controls="media-actions">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span id="media-toggle-label">添付</span>
+                  </button>
+                  <div class="media-actions" id="media-actions" hidden>
+                    <label class="media-control" id="image-control" for="image-input" title="画像を添付">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3-3 2 2 2-2 3 3M8 9h.01"/></svg>
+                      <span class="media-action-label">画像</span>
+                    </label>
+                    <input id="image-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <label class="media-control" id="audio-control" for="audio-input" title="音声を添付">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 15h6M9 18h4"/></svg>
+                      <span class="media-action-label">音声</span>
+                    </label>
+                    <input id="audio-input" class="visually-hidden" type="file" accept="audio/wav,audio/x-wav,audio/mpeg,audio/flac">
+                    <button class="media-control" id="record-audio" type="button" title="録音" aria-label="録音">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6.5 10.5v.5a5.5 5.5 0 0 0 11 0v-.5M12 16.5V21m-3 0h6"/></svg>
+                      <span class="media-action-label">録音</span>
+                    </button>
+                    <button class="media-control" id="clear-media" type="button" title="添付を削除" aria-label="添付を削除" hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6.5 7l1 13h9l1-13M9 7V4h6v3"/></svg>
+                      <span id="clear-media-label">削除</span>
                     </button>
                   </div>
                 </div>
+                <label class="visually-hidden language-control" for="language">言語</label>
+                <select id="language" class="composer-language" aria-label="表示言語">
+                  <option value="ja">日本語</option>
+                  <option value="en">English</option>
+                </select>
+                <button class="media-control button button-primary composer-send" id="send-question" type="submit" title="送信" aria-label="送信">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+                  <span class="send-label">質問する</span>
+                </button>
               </div>
-              <p id="question-hint" class="composer-hint">質問例を選ぶか、ここに入力してください。Enterで送信、Shift+Enterで改行できます。</p>
-              <p id="media-status" class="media-status" role="status"></p>
-            </form>
-            <div class="welcome-actions">
-              <button id="start-chat" class="button button-secondary" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14m8-14v14"/></svg>
-                <span id="start-chat-label">分野から探す</span>
-              </button>
             </div>
           </div>
-
-          <aside class="hero-visual" aria-labelledby="hero-visual-title">
-            <div class="hero-visual-heading">
-              <span class="hero-visual-kicker" id="hero-visual-kicker">3つのステップ</span>
-              <h2 id="hero-visual-title">質問から、情報源へ</h2>
-            </div>
-            <div class="hero-chat-card">
-              <div class="hero-chat-topline">
-                <span class="hero-chat-mark" aria-hidden="true">Q</span>
-                <span id="hero-query-label">あなたの質問</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
-              </div>
-              <div class="hero-query-bubble" id="hero-query-example">知りたい手続きについて質問する</div>
-              <div class="hero-flow-arrow" aria-hidden="true"><span></span></div>
-              <div class="hero-faq-card">
-                <div class="hero-faq-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg>
-                </div>
-                <div class="hero-faq-copy">
-                  <span id="hero-faq-label">関連するFAQ</span>
-                  <strong id="hero-faq-description">回答と元の情報を確認</strong>
-                </div>
-              </div>
-              <div class="hero-source-pill">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg>
-                <span id="hero-source-label">情報源を開く</span>
-                <span class="hero-source-arrow" aria-hidden="true">↗</span>
-              </div>
-            </div>
-            <p class="hero-visual-caption" id="hero-visual-caption">回答とあわせて、参照元のFAQをたどれます。</p>
-          </aside>
-        </div>
-
+          <p id="question-hint" class="composer-hint">質問例を選ぶか、ここに入力してください。Enterで送信、Shift+Enterで改行できます。</p>
+          <p id="media-status" class="media-status" role="status"></p>
+        </form>
         <section id="suggestion-panel" class="suggestion-panel" aria-labelledby="suggestion-title">
           <div class="suggestion-heading">
             <p id="suggestion-title" class="eyebrow">質問例</p>
@@ -138,6 +94,12 @@
           </details>
           <p id="suggestion-status" class="suggestion-status" role="status"></p>
         </section>
+        <div class="welcome-actions">
+          <button id="start-chat" class="button button-secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14m8-14v14"/></svg>
+            <span id="start-chat-label">分野から探す</span>
+          </button>
+        </div>
       </section>
 
       <section id="chat" class="chat-panel" aria-labelledby="chat-title" hidden>

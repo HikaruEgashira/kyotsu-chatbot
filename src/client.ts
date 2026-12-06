@@ -102,16 +102,6 @@ const translations = {
     questionHint: '質問例を選ぶか、ここに入力してください。Enterで送信、Shift+Enterで改行できます。',
     questionPlaceholder: '例：マイナンバーカードをなくしたときは？',
     searchThisQuestion: 'この質問を検索',
-    welcomeEyebrow: '質問から情報源まで、FAQでつなぐ',
-    welcomeDescription: '質問例を選ぶか、知りたいことを入力してください。回答のもとになったFAQと情報源を確認できます。',
-    heroVisualKicker: '3つのステップ',
-    heroVisualTitle: '質問から、情報源へ',
-    heroQueryLabel: 'あなたの質問',
-    heroQueryExample: '知りたい手続きについて質問する',
-    heroFaqLabel: '関連するFAQ',
-    heroFaqDescription: '回答と元の情報を確認',
-    heroSourceLabel: '情報源を開く',
-    heroVisualCaption: '利用イメージ：回答とあわせて、参照元のFAQをたどれます。',
     suggestionSettings: '年代・都道府県',
     ageBand: '年代',
     prefecture: '都道府県',
@@ -195,16 +185,6 @@ const translations = {
     questionHint: 'Choose a suggested question or type one here. Press Enter to send, Shift+Enter for a new line.',
     questionPlaceholder: 'e.g. What should I do if I lose my My Number Card?',
     searchThisQuestion: 'Search this question',
-    welcomeEyebrow: 'From a question to its source',
-    welcomeDescription: 'Choose a suggested question or enter your own. Review the FAQ and source behind each answer.',
-    heroVisualKicker: '3 steps',
-    heroVisualTitle: 'Question to source',
-    heroQueryLabel: 'Your question',
-    heroQueryExample: 'Ask about a procedure',
-    heroFaqLabel: 'Related FAQ',
-    heroFaqDescription: 'Review the answer and its source',
-    heroSourceLabel: 'Open the source',
-    heroVisualCaption: 'Preview: follow the original FAQ behind the answer.',
     suggestionSettings: 'Age & prefecture',
     ageBand: 'Age',
     prefecture: 'Prefecture',
@@ -538,16 +518,6 @@ function setLocale(value: string): void {
   document.querySelector<HTMLButtonElement>('#restart-chat')!.textContent = t('restart');
   document.querySelector<HTMLButtonElement>('#show-terms')!.textContent = t('termsButton');
   document.querySelector<HTMLElement>('#welcome h1')!.textContent = locale === 'ja' ? '知りたいことから、FAQを探せます' : 'Find an answer to your question';
-  document.querySelector<HTMLElement>('#welcome-eyebrow')!.textContent = t('welcomeEyebrow');
-  document.querySelector<HTMLElement>('#welcome-description')!.textContent = t('welcomeDescription');
-  document.querySelector<HTMLElement>('#hero-visual-kicker')!.textContent = t('heroVisualKicker');
-  document.querySelector<HTMLElement>('#hero-visual-title')!.textContent = t('heroVisualTitle');
-  document.querySelector<HTMLElement>('#hero-query-label')!.textContent = t('heroQueryLabel');
-  document.querySelector<HTMLElement>('#hero-query-example')!.textContent = t('heroQueryExample');
-  document.querySelector<HTMLElement>('#hero-faq-label')!.textContent = t('heroFaqLabel');
-  document.querySelector<HTMLElement>('#hero-faq-description')!.textContent = t('heroFaqDescription');
-  document.querySelector<HTMLElement>('#hero-source-label')!.textContent = t('heroSourceLabel');
-  document.querySelector<HTMLElement>('#hero-visual-caption')!.textContent = t('heroVisualCaption');
   const notice = document.querySelector<HTMLElement>('.notice p')!;
   const lead = document.createElement('strong');
   lead.textContent = locale === 'ja' ? '独立したサンプルです。' : 'Independent sample.';
