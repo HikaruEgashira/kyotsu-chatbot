@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: var(--font-family-sans), -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
   color: var(--color-neutral-solid-gray-900);
-  background: var(--color-neutral-solid-gray-50);
+  background: var(--color-neutral-white);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --color-primary: var(--color-key-800);
@@ -45,7 +45,7 @@ select { width: auto; }
 .page-shell { max-width: 960px; margin: 0 auto; padding: var(--space-3) var(--space-2) 3rem; }
 .notice { border: 1px solid var(--color-primitive-yellow-700); border-left-width: 0.35rem; border-radius: var(--radius); padding: 0.6rem 1rem; background: var(--color-primitive-yellow-50); color: var(--color-neutral-solid-gray-900); }
 .notice p { margin: 0; }
-.welcome-panel, .chat-panel, .resource-panel { margin-top: var(--space-3); padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 0.5rem; background: var(--color-panel); box-shadow: var(--elevation-1); }
+.welcome-panel, .chat-panel, .resource-panel { margin-top: var(--space-3); padding: clamp(1rem, 3vw, 1.75rem) 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .welcome-panel { min-height: 22rem; }
 .eyebrow { margin: 0 0 0.4rem; color: var(--color-neutral-solid-gray-700); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.03em; }
 h1, h2, h3 { line-height: 1.35; }
@@ -69,15 +69,15 @@ h3 { font-size: 1.125rem; }
 .chat-heading h2 { margin-bottom: 0; }
 .chat-tools { flex-wrap: wrap; }
 .conversation { display: flex; min-height: 8rem; max-height: min(56vh, 36rem); flex-direction: column; gap: var(--space-2); overflow: auto; padding: var(--space-2) 0; }
-.message { max-width: min(100%, 50rem); border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 0.5rem; padding: 0.85rem 1rem; background: var(--color-neutral-white); }
-.message-user { align-self: flex-end; border-color: var(--color-key-200); background: var(--color-key-50); }
+.message { max-width: min(100%, 50rem); border: 0; border-radius: 0; padding: 0.25rem 0; background: transparent; }
+.message-user { align-self: flex-end; border-bottom: 2px solid var(--color-key-200); padding: 0.4rem 0.1rem; }
 .message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .message p + p { margin-top: 0.6rem; }
 .message .message-source { margin-top: 0.75rem; font-size: 0.875rem; }
 .chat-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; padding: 0.25rem 0 var(--space-2); }
 .chat-actions:empty { display: none; }
-.choice-button { max-width: 100%; border: 1px solid var(--color-primary); border-radius: var(--radius); padding: 0.5rem 0.8rem; background: var(--color-neutral-white); color: var(--color-primary); text-align: left; }
-.choice-button:hover { background: var(--color-key-50); }
+.choice-button { max-width: 100%; border: 0; border-bottom: 1px solid var(--color-neutral-solid-gray-300); border-radius: 0; padding: 0.35rem 0.15rem; background: transparent; color: var(--color-primary); text-align: left; }
+.choice-button:hover { border-color: var(--color-primary); background: transparent; text-decoration: underline; text-underline-offset: 0.15em; }
 .question-form { border-top: 1px solid var(--color-neutral-solid-gray-200); padding-top: var(--space-2); }
 .question-form label, .faq-form label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
 .home-question-form { max-width: 52rem; margin-top: var(--space-3); border: 0; padding: 0; }
@@ -102,7 +102,7 @@ h3 { font-size: 1.125rem; }
 #send-question { margin-left: auto; }
 .site-footer { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--color-neutral-solid-gray-200); padding: 1rem; background: var(--color-neutral-white); color: var(--color-muted); text-align: center; }
 .site-footer p { margin: 0; }
-.dialog { width: min(44rem, calc(100vw - 2rem)); max-height: min(90vh, 52rem); overflow: auto; border: 1px solid var(--color-neutral-solid-gray-400); border-radius: 0.5rem; padding: clamp(1rem, 4vw, 2rem); box-shadow: var(--elevation-2); }
+.dialog { width: min(44rem, calc(100vw - 2rem)); max-height: min(90vh, 52rem); overflow: auto; border: 1px solid var(--color-neutral-solid-gray-400); border-radius: 0; padding: clamp(1rem, 4vw, 2rem); box-shadow: none; }
 .dialog::backdrop { background: rgb(14 24 39 / 60%); }
 .dialog-close-row { display: flex; justify-content: flex-end; margin: -0.6rem -0.6rem 0; }
 .icon-button { width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-border); border-radius: 50%; background: white; color: var(--color-text); font-size: 1.5rem; }
